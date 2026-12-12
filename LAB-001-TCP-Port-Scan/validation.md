@@ -14,5 +14,65 @@
 | Normal traffic false-positive rate | Not measured |
 | Full Docker-forwarded traffic visibility | Not established |
 
-## Limitations and next tests
-SYN traffic is not inherently malicious. Rate limiting can suppress telemetry during bursts. INPUT logging does not guarantee visibility of Docker-forwarded traffic. The same-port sample is a limited negative test, not proof of all correlation semantics. Test normal traffic, repeated same-port connections, threshold boundaries and reboot persistence before considering wider deployment.
+---
+
+## Post-Reboot Validation
+
+**Date:** December 12, 2026  
+**Status:** PASS
+
+### Test Objective
+
+Verify that the detection pipeline remains operational
+after a system reboot.
+
+### Validation Results
+
+| Component | Result |
+|---|---|
+| Firewall rule persistence | PASS |
+| Wazuh Manager recovery | PASS |
+| Wazuh Indexer recovery | PASS |
+| Wazuh Dashboard recovery | PASS |
+| Filebeat recovery | PASS |
+| Log collection | PASS |
+| Event correlation | PASS |
+| Alert generation | PASS |
+
+### Detection Results
+
+- **Source IP:** `10.10.10.20`
+- **Destination IP:** `10.10.10.10`
+- **Rule ID:** `100101`
+- **Alert level:** `8`
+- **Correlation frequency:** `5`
+- **New correlation alerts:** `4`
+- **MITRE ATT&CK:** T1046 — Network Service Discovery
+- **Log source:** `journald`
+- **Decoder:** `kernel`
+
+### Evidence
+
+[Post-reboot validation](evidence/lab-001-post-reboot-validation-reviewed.png)
+
+### Conclusion
+
+The detection pipeline remained operational after
+a system reboot, confirming firewall rule persistence,
+log collection, event correlation, and alert generation.
+
+The repeated TCP SYN scan successfully triggered
+four new correlation alerts without requiring
+manual restoration of the detection rule.
+
+### Remaining Limitations
+
+- Logging is limited to IPv4 TCP SYN packets
+  processed by the INPUT chain.
+- Rate limiting may reduce visibility during
+  high-volume scans.
+- False-positive rates have not been evaluated
+  under normal production traffic.
+- IPv6 and Docker-forwarded traffic detection
+  require additional validation.
+  
